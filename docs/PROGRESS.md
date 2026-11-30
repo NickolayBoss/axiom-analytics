@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–15 source published; Day 11–15 runtime acceptance pending  
+**Phase:** Days 01–16 source published; Day 11–16 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import, revenue and window fixtures; Day 16 customer retention
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 17 RFM segmentation
 
 ## Completed / verified
 
@@ -182,3 +182,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** After successful Day 14 acceptance, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day15_windows.sql`. Read-only repeatable-read transaction. Inline deterministic fixtures check ties, missing calendar dates, lag/lead boundaries, cumulative sales and full-window average. Data checks reject empty completed sales and reconcile daily sales to order sales.
 **Verification:** Source reviewed against Day 14 view definitions and published. Local PostgreSQL executable unavailable; fixtures and full dataset queries not executed. Day 11–15 runtime acceptance remains pending. No CI dispatch or fabricated numerical findings.
 **Next:** Day 16 customer retention and cohort analysis.
+
+### Day 16 — 2026-11-30
+**Artifact:** [Customer retention SQL](../database/analytics/day16_retention.sql).
+**Scope:** Monthly first-observed-purchase cohorts, distinct monthly active buyers, zero-activity cells, cohort age and retention percentages; 30-day repeat purchase with mature denominators and deterministic order ranking.
+**Decisions:** Fixed synthetic 2025 UTC observation period, exclusive 2026-01-01 cutoff; exact 30-day repeat included, immature first purchases excluded. First observed purchase is not necessarily lifetime first purchase. Assumes complete observation through year end.
+**Run:** `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day16_retention.sql` after validated data import. Includes boundary fixture and nonempty dataset assertion.
+**Verification:** Source publication; SQL runtime and fixture execution not confirmed. No CI dispatch or empirical retention values claimed.
+**Next:** Day 17 RFM segmentation.
