@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–16 source published; Day 11–16 runtime acceptance pending  
+**Phase:** Days 01–17 source published; Day 11–17 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 17 RFM segmentation
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 18 funnel analysis
 
 ## Completed / verified
 
@@ -190,3 +190,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day16_retention.sql` after validated data import. Includes boundary fixture and nonempty dataset assertion.
 **Verification:** Source publication; SQL runtime and fixture execution not confirmed. No CI dispatch or empirical retention values claimed.
 **Next:** Day 17 RFM segmentation.
+
+### Day 17 — 2026-12-01
+**Artifact:** [RFM segmentation SQL](../database/analytics/day17_rfm.sql).
+**Scope:** Customer-level recency, frequency, monetary metrics; fixed 1–5 scores; six mutually exclusive segments; segment summary and separate non-buyer count.
+**Decisions:** Snapshot 2026-01-01 UTC, 2025 completed purchases only, monetary sales after discounts before refunds in CU. Fixed illustrative thresholds and rule priority; at-risk label is descriptive, not a validated churn prediction. Non-buyers excluded from RFM.
+**Run:** After Day 14 views and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day17_rfm.sql`. Reconciles buyer counts, orders and sales; checks score bounds, uniqueness and segment coverage. DDL commits before acceptance checks.
+**Verification:** Source published; PostgreSQL execution and actual segment distribution not confirmed. No CI dispatch.
+**Next:** Day 18 funnel analysis.
