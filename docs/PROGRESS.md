@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–17 source published; Day 11–17 runtime acceptance pending  
+**Phase:** Days 01–18 source published; Day 11–18 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 18 funnel analysis
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 19 marketing efficiency
 
 ## Completed / verified
 
@@ -198,3 +198,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** After Day 14 views and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day17_rfm.sql`. Reconciles buyer counts, orders and sales; checks score bounds, uniqueness and segment coverage. DDL commits before acceptance checks.
 **Verification:** Source published; PostgreSQL execution and actual segment distribution not confirmed. No CI dispatch.
 **Next:** Day 18 funnel analysis.
+
+### Day 18 — 2026-12-02
+**Artifact:** [Ordered session funnel](../database/analytics/day18_funnel.sql).
+**Scope:** Session-level and aggregate views, five ordered stages, previous-stage and overall conversion, lost sessions, campaign breakdown including unattributed sessions.
+**Decisions:** 2025 UTC session-start cohort; events may cross the reporting boundary but must remain inside session bounds. Earliest qualifying timestamp strictly after preceding stage; ties do not progress. Purchase requires completed order, matching known customer and placement within session before or at purchase event. Anonymous sessions may reach non-purchase stages. Stage membership is session-level, not product-level. Missing start is a quality exception. Zero denominator returns NULL.
+**Run:** After migration and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day18_funnel.sql`. Checks nonempty cohort, valid starts, uniqueness, coverage, ordered progression and conversion bounds. DDL commits before acceptance.
+**Verification:** Source reviewed against event taxonomy and schema; publication verified by read-back. PostgreSQL execution and edge-case fixture results not confirmed. No CI dispatch or numerical findings claimed.
+**Next:** Day 19 marketing efficiency.
