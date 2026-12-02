@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–18 source published; Day 11–18 runtime acceptance pending  
+**Phase:** Days 01–19 source published; Day 11–19 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 19 marketing efficiency
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 20 cancellations and refunds
 
 ## Completed / verified
 
@@ -206,3 +206,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** After migration and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day18_funnel.sql`. Checks nonempty cohort, valid starts, uniqueness, coverage, ordered progression and conversion bounds. DDL commits before acceptance.
 **Verification:** Source reviewed against event taxonomy and schema; publication verified by read-back. PostgreSQL execution and edge-case fixture results not confirmed. No CI dispatch or numerical findings claimed.
 **Next:** Day 19 marketing efficiency.
+
+### Day 19 — 2026-12-02
+**Artifact:** [Marketing efficiency SQL](../database/analytics/day19_marketing.sql).
+**Scope:** Order-level attribution, campaign-level sessions, conversion, orders, revenue, first observed buyers, ROAS and CAC. Includes unattributed orders and campaigns without traffic.
+**Decisions:** 2025 UTC order/session cohort; latest qualifying ordered-funnel purchase event wins per order, ties resolved by event ID. First observed completed purchase defines new buyer. Revenue after discounts before refunds; whole-campaign spend, no daily allocation. Assumes campaign spend corresponds to observation coverage. Missing spend and undefined denominators return NULL. Descriptive attribution, not incremental causal impact.
+**Run:** After Day 14 and Day 18 views and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day19_marketing.sql`. Checks order uniqueness, coverage, revenue, buyer reconciliation and KPI bounds. DDL commits before acceptance.
+**Verification:** Source published; PostgreSQL execution and actual KPI values not verified. No CI dispatch.
+**Next:** Day 20 cancellations and refunds.
