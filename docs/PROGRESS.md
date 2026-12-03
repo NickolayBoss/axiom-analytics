@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–19 source published; Day 11–19 runtime acceptance pending  
+**Phase:** Days 01–20 source published; Day 11–20 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 20 cancellations and refunds
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 21 query performance
 
 ## Completed / verified
 
@@ -214,3 +214,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** After Day 14 and Day 18 views and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day19_marketing.sql`. Checks order uniqueness, coverage, revenue, buyer reconciliation and KPI bounds. DDL commits before acceptance.
 **Verification:** Source published; PostgreSQL execution and actual KPI values not verified. No CI dispatch.
 **Next:** Day 20 cancellations and refunds.
+
+### Day 20 — 2026-12-03
+**Artifact:** [Cancellation and refund analytics](../database/analytics/day20_losses.sql).
+**Scope:** Four views: order-level financial state, monthly order-cohort cancellation/refund metrics, refund reasons by status, category exposure. Reconciles settled refunds and cancelled category values; checks uniqueness, rate bounds and order financial state.
+**Decisions:** 2025 UTC placement cohort with settlement cutoff 2026-01-01 exclusive; recorded order status, not cancellation event date. Cancellation denominator all orders; refund order denominator completed orders; amount denominator completed sales after discounts. Cancelled order value is unrealized sales potential, not accounting loss. Category exposure counts distinct orders per category and is not additive; item-level refund allocation unavailable. Cancellation reasons unavailable in schema. Recent cohorts have shorter refund follow-up; no lifetime comparison claimed. Currency CU.
+**Run:** After migration and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day20_losses.sql`. DDL commits before read-only acceptance checks.
+**Verification:** Source reviewed against migration and metric dictionary; PostgreSQL execution and actual KPI results not confirmed. No CI dispatch.
+**Next:** Day 21 EXPLAIN ANALYZE and query performance.
