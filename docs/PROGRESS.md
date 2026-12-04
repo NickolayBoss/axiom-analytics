@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–20 source published; Day 11–20 runtime acceptance pending  
+**Phase:** Days 01–21 source published; Day 11–21 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 21 query performance
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 22 reusable analytical marts
 
 ## Completed / verified
 
@@ -222,3 +222,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** After migration and validated data import, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day20_losses.sql`. DDL commits before read-only acceptance checks.
 **Verification:** Source reviewed against migration and metric dictionary; PostgreSQL execution and actual KPI results not confirmed. No CI dispatch.
 **Next:** Day 21 EXPLAIN ANALYZE and query performance.
+
+### Day 21 — 2026-12-04
+**Artifact:** [Query performance experiment](../database/analytics/day21_performance.sql).
+**Scope:** Three paired baseline/candidate EXPLAIN (ANALYZE, BUFFERS, SETTINGS, FORMAT JSON) cases: selective completed orders, purchase-event aggregation and customer revenue. Two experimental partial indexes; candidate storage sizes and existing index inventory.
+**Run:** On a disposable populated PostgreSQL database, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day21_performance.sql`. Repeat at least five times under comparable load; compare median execution times, buffers, row estimates and index size. Record write overhead separately before adoption.
+**Decisions:** Transaction rollback preserves the original schema; no permanent index adoption. Index builds can warm caches, so paired timings alone do not prove causal improvement. Sequential scans may be appropriate. No forced planner settings.
+**Verification:** Source published; benchmark execution, actual plans and speedups not verified. No CI dispatch. Day 06 index strategy remains a candidate design pending measurements.
+**Next:** Day 22 reusable analytical marts.
