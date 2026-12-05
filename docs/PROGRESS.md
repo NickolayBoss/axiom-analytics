@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–21 source published; Day 11–21 runtime acceptance pending  
+**Phase:** Days 01–22 source published; Day 11–22 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 22 reusable analytical marts
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 23 Python ETL
 
 ## Completed / verified
 
@@ -230,3 +230,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Decisions:** Transaction rollback preserves the original schema; no permanent index adoption. Index builds can warm caches, so paired timings alone do not prove causal improvement. Sequential scans may be appropriate. No forced planner settings.
 **Verification:** Source published; benchmark execution, actual plans and speedups not verified. No CI dispatch. Day 06 index strategy remains a candidate design pending measurements.
 **Next:** Day 22 reusable analytical marts.
+
+### Day 22 — 2026-12-05
+**Artifact:** [BI presentation layer](../database/analytics/day22_bi_marts.sql).
+**Contracts:** `bi.executive_monthly`: one row per calendar month, 12 rows including empty months; transaction-period sales/refunds, order-cohort cancellations/refunds, session-start conversions. `bi.customer_snapshot`: one row per customer at 2026-01-01, includes non-buyers with zero frequency/monetary and NULL scores. `bi.marketing_campaign`: one row per campaign plus nullable unattributed bucket, whole-campaign spend. `bi.product_monthly`: one row per product and observed sales month, additive units and line revenue; distinct order counts are non-additive across products.
+**BI rules:** UTC 2025, CU, synthetic data only. Recompute AOV, conversion, cancellation, refund rate, ROAS and CAC from summed numerators/denominators; do not average percentages. Do not join facts of different grains directly. Settlement-period refunds and order-cohort refunds are separate metrics. Ordinary views are live queries, not cached materialized views.
+**Run:** After migration, validated data import and successful Day 14, 17, 18, 19, 20 scripts, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day22_bi_marts.sql`. View creation and acceptance share one transaction; failed checks prevent commit. Checks cross-mart sales totals, completed order counts, customer coverage, session counts, uniqueness and financial identities.
+**Verification:** Source reviewed against upstream view contracts; publication verified by read-back. PostgreSQL execution and BI connection not confirmed; no actual KPI values claimed. No CI dispatch.
+**Next:** Day 23 Python ETL.
