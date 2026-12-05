@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–22 source published; Day 11–22 runtime acceptance pending  
+**Phase:** Days 01–23 source published; Day 11–23 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 23 Python ETL
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 24 automated tests
 
 ## Completed / verified
 
@@ -26,7 +26,7 @@
 - [x] Day 10 orders, order_items and payments generator code, unit tests and CI workflow published (runtime CI result pending)
 - [x] Day 11 campaigns, sessions and ordered funnel events published (CI outcome pending)
 - [x] Day 12 refunds and Python quality gates published; CI and PostgreSQL import not yet verified
-- [ ] Python ingestion pipeline
+- [x] Python ingestion pipeline source published (runtime acceptance pending)
 - [ ] SQL analytical cases
 - [x] Python in-memory financial and referential quality checks published (runtime verification pending)
 - [ ] PostgreSQL-backed end-to-end data quality checks
@@ -238,3 +238,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** After migration, validated data import and successful Day 14, 17, 18, 19, 20 scripts, execute `psql -X -v ON_ERROR_STOP=1 -f database/analytics/day22_bi_marts.sql`. View creation and acceptance share one transaction; failed checks prevent commit. Checks cross-mart sales totals, completed order counts, customer coverage, session counts, uniqueness and financial identities.
 **Verification:** Source reviewed against upstream view contracts; publication verified by read-back. PostgreSQL execution and BI connection not confirmed; no actual KPI values claimed. No CI dispatch.
 **Next:** Day 23 Python ETL.
+
+### Day 23 — 2026-12-05
+**Artifact:** [Python ETL](../src/etl.py).
+**Scope:** Manifest checksum, exact CSV header, row width and count verification; dependency-ordered COPY of ten tables; database count reconciliation and SQL quality gate. Single transaction, rollback on failure, locks against concurrent writes, rejects nonempty targets rather than deleting data.
+**Run:** Install `python -m pip install 'psycopg[binary]>=3.2,<4'`, apply migration 001 to a new database, generate CSVs with `python -m src.generator --output data/generated`, verify using `python -m src.etl --verify-only`, then configure AXIOM_DSN or libpq environment variables and run `python -m src.etl`. Do not commit credentials. Run analytical scripts only after successful import.
+**Decisions:** Empty-target full load, not incremental/upsert ETL. CSV bytes retained in memory to prevent changes between verification and COPY; intended for current synthetic dataset scale. Manifest integrity is not authenticity. Existing SQL gate plus non-completed capture check, not exhaustive validation.
+**Verification:** Source published; live PostgreSQL COPY, rollback and integration tests not executed. No CI dispatch.
+**Next:** Day 24 automated tests and integration acceptance.
