@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–23 source published; Day 11–23 runtime acceptance pending  
+**Phase:** Days 01–24 source published; Day 11–24 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 24 automated tests
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 25 executive dashboard
 
 ## Completed / verified
 
@@ -246,3 +246,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Decisions:** Empty-target full load, not incremental/upsert ETL. CSV bytes retained in memory to prevent changes between verification and COPY; intended for current synthetic dataset scale. Manifest integrity is not authenticity. Existing SQL gate plus non-completed capture check, not exhaustive validation.
 **Verification:** Source published; live PostgreSQL COPY, rollback and integration tests not executed. No CI dispatch.
 **Next:** Day 24 automated tests and integration acceptance.
+
+### Day 24 — 2026-12-06
+**Artifacts:** [ETL unit tests](../tests/test_etl.py), [manual integration workflow](../.github/workflows/day24-integration.yml).
+**Scope:** Seven offline bundle tests; PostgreSQL 16 disposable service; full generator, migration, transactional ETL, repeat-load rejection and analytical acceptance scripts for Days 13–20 and 22.
+**Run:** Dispatch Day 24 end-to-end acceptance manually from GitHub Actions. Local offline tests: `python -m unittest discover -s tests -p test_etl.py -v`.
+**Decisions:** Manual-only CI to avoid notification spam; performance benchmark Day 21 excluded from correctness gate. Offline fixtures test CSV structure, not domain validity. Explicit rollback-on-quality-failure integration fixture remains outstanding.
+**Verification:** Source published; workflow and tests not executed. No green acceptance claim or CI dispatch.
+**Next:** Day 25 executive dashboard, subject to runtime acceptance.
