@@ -1,0 +1,57 @@
+name: Day 24 end-to-end acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: axiom
+          POSTGRES_PASSWORD: local_test_only
+          POSTGRES_DB: axiom
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U axiom -d axiom"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      AXIOM_DSN: postgresql://axiom:local_test_only@localhost:5432/axiom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'psycopg[binary]>=3.2,<4'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m src.generator --output /tmp/axiom-generated
+      - run: psql "$AXIOM_DSN" -X -v ON_ERROR_STOP=1 -1 -f database/migrations/001_initial_schema.sql
+      - run: python -m src.etl --input /tmp/axiom-generated
+      - name: Reject repeat load
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from src.etl import load, verify_bundle
+          try:
+              load(verify_bundle('/tmp/axiom-generated'), os.environ['AXIOM_DSN'],
+                   Path('database/tests/002_quality_gate.sql').read_text())
+          except ValueError as exc:
+              assert 'Target must be empty' in str(exc), str(exc)
+          else:
+              raise AssertionError('Repeat load unexpectedly accepted')
+          PY
+      - name: Analytical acceptance
+        run: |
+          set -eu
+          for day in 13 14 15 16 17 18 19 20 22; do
+            set -- database/analytics/day${day}_*.sql
+            test "$#" -eq 1
+            psql "$AXIOM_DSN" -X -v ON_ERROR_STOP=1 -f "$1"
+          done
