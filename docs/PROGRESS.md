@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–24 source published; Day 11–24 runtime acceptance pending  
+**Phase:** Days 01–25 source published; Day 11–25 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 25 executive dashboard
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 26 customer dashboard
 
 ## Completed / verified
 
@@ -254,3 +254,11 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Decisions:** Manual-only CI to avoid notification spam; performance benchmark Day 21 excluded from correctness gate. Offline fixtures test CSV structure, not domain validity. Explicit rollback-on-quality-failure integration fixture remains outstanding.
 **Verification:** Source published; workflow and tests not executed. No green acceptance claim or CI dispatch.
 **Next:** Day 25 executive dashboard, subject to runtime acceptance.
+
+### Day 25 — 2026-12-07
+**Artifact:** [Executive Streamlit dashboard](../dashboards/executive.py).
+**Scope:** Seven KPI cards, month-range filter, three charts, monthly detail and filtered CSV export. Reads only bi.executive_monthly; recomputes rates from summed numerators and denominators.
+**Run:** After successful Day 24 acceptance, install `python -m pip install 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4'`, configure AXIOM_DSN with a read-only database role, then run `streamlit run dashboards/executive.py` from repository root.
+**Decisions:** Streamlit chosen for Python-native BI; 60-second cache for a single configured database, explicit refresh, read-only transaction, no fabricated demo values. Local dashboard, not a public multi-tenant deployment. Dependency ranges are not a lockfile.
+**Verification:** Source published; live database connection, UI rendering and KPI acceptance not executed. No CI dispatch.
+**Next:** Day 26 customer analytics dashboard.
