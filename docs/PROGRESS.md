@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–25 source published; Day 11–25 runtime acceptance pending  
+**Phase:** Days 01–27 source published; Day 11–27 runtime acceptance pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 26 customer dashboard
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 28 business case report
 
 ## Completed / verified
 
@@ -262,3 +262,16 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Decisions:** Streamlit chosen for Python-native BI; 60-second cache for a single configured database, explicit refresh, read-only transaction, no fabricated demo values. Local dashboard, not a public multi-tenant deployment. Dependency ranges are not a lockfile.
 **Verification:** Source published; live database connection, UI rendering and KPI acceptance not executed. No CI dispatch.
 **Next:** Day 26 customer analytics dashboard.
+
+### Day 26 — 2026-12-11
+**Artifact:** [Customer dashboard](../dashboards/customers.py).
+**Scope:** Region, acquisition source and RFM segment filters; six KPIs; segment size, segment sales and buyer frequency charts; filtered CSV. One row per customer at 2026-01-01. Non-buyers included in customer counts; buyer-only frequency denominator; sales before refunds.
+**Run:** Use Day 25 dependencies and read-only AXIOM_DSN after Day 24 acceptance; `streamlit run dashboards/customers.py`.
+**Verification:** Source reviewed against Day 22 contract; live UI and database acceptance pending.
+
+### Day 27 — 2026-12-11
+**Artifact:** [Marketing dashboard](../dashboards/marketing.py).
+**Scope:** Channel and campaign filters, six KPIs, channel revenue/spend and conversion charts, channel efficiency table, campaign detail and filtered CSV. Whole-campaign spend; no monthly allocation. Unattributed bucket retained for traffic/revenue, excluded from ROAS/CAC; known-spend subset used for both numerator and denominator. Zero or missing denominators display N/A. Ratios recomputed from totals.
+**Run:** Same dependencies and connection as Day 25; `streamlit run dashboards/marketing.py`.
+**Decisions:** Separate local Streamlit entry points, 60-second cache, read-only transactions; no invented metrics or causal claims. No CI dispatch. Live database and UI tests pending.
+**Next:** Day 28 business case report; actual findings require successful runtime acceptance.
