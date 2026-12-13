@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–27 source published; Day 11–27 runtime acceptance pending  
+**Phase:** Days 01–28 source published; Day 11–27 runtime acceptance pending; Day 28 findings pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 28 business case report
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 29 Docker and runbook
 
 ## Completed / verified
 
@@ -275,3 +275,10 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Run:** Same dependencies and connection as Day 25; `streamlit run dashboards/marketing.py`.
 **Decisions:** Separate local Streamlit entry points, 60-second cache, read-only transactions; no invented metrics or causal claims. No CI dispatch. Live database and UI tests pending.
 **Next:** Day 28 business case report; actual findings require successful runtime acceptance.
+
+### Day 28 — 2026-12-13
+**Artifact:** [Business case report](DAY28_BUSINESS_CASE.md).
+**Scope:** Five business questions, reproducible read-only evidence queries, evidence register, proposed action plan, limitations and release acceptance criteria.
+**Decisions:** Recommendations are hypotheses, not verified findings. No fabricated KPI values or causal claims. Original target release date has passed; release remains pending.
+**Verification:** Report source published; numerical queries and runtime acceptance not executed. No CI dispatch.
+**Next:** Day 29 Docker and deployment runbook.
