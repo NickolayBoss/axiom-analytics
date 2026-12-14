@@ -1,0 +1,78 @@
+# Local synthetic-data environment. Requires Docker Compose v2.
+x-app: &app
+  image: python:3.12-slim
+  working_dir: /app
+  volumes:
+    - .:/app:ro
+  environment:
+    AXIOM_DSN: postgresql://axiom:local_demo_only@db:5432/axiom
+    PYTHONDONTWRITEBYTECODE: "1"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: axiom
+      POSTGRES_PASSWORD: local_demo_only
+      POSTGRES_DB: axiom
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U axiom -d axiom"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  init:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        pip install --no-cache-dir 'psycopg[binary]>=3.2,<4'
+        python -m src.generator --output /tmp/generated
+        python -m src.etl --input /tmp/generated
+        python - <<'PY'
+        import os
+        from pathlib import Path
+        import psycopg
+        with psycopg.connect(os.environ["AXIOM_DSN"], autocommit=True) as conn:
+            for day in (14, 17, 18, 19, 20, 22):
+                files = list(Path("database/analytics").glob(f"day{day}_*.sql"))
+                if len(files) != 1:
+                    raise RuntimeError(f"Missing or ambiguous script: {day}")
+                conn.execute(files[0].read_text(), prepare=False)
+            conn.execute("CREATE ROLE axiom_reader LOGIN PASSWORD 'local_reader_only'")
+            conn.execute("GRANT USAGE ON SCHEMA public, analytics, bi TO axiom_reader")
+            conn.execute("GRANT SELECT ON ALL TABLES IN SCHEMA bi TO axiom_reader")
+        PY
+  executive:
+    <<: *app
+    environment: &reader
+      AXIOM_DSN: postgresql://axiom_reader:local_reader_only@db:5432/axiom
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8501:8501"]
+    command: ["sh", "-ec", "pip install --no-cache-dir 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4' && streamlit run dashboards/executive.py --server.address=0.0.0.0 --server.headless=true"]
+  customers:
+    <<: *app
+    environment: *reader
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8502:8501"]
+    command: ["sh", "-ec", "pip install --no-cache-dir 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4' && streamlit run dashboards/customers.py --server.address=0.0.0.0 --server.headless=true"]
+  marketing:
+    <<: *app
+    environment: *reader
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8503:8501"]
+    command: ["sh", "-ec", "pip install --no-cache-dir 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4' && streamlit run dashboards/marketing.py --server.address=0.0.0.0 --server.headless=true"]
+volumes:
+  pgdata:
