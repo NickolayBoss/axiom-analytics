@@ -2,10 +2,10 @@
 
 ## Current status
 
-**Phase:** Days 01–28 source published; Day 11–27 runtime acceptance pending; Day 28 findings pending  
+**Phase:** Days 01–29 source published; Day 11–27 and 29 runtime acceptance pending; Day 28 findings pending  
 **Project start:** 2026-11-13  
 **Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 29 Docker and runbook
+**Next:** Verify PostgreSQL import and analytical fixtures; Day 30 release acceptance
 
 ## Completed / verified
 
@@ -282,3 +282,10 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Decisions:** Recommendations are hypotheses, not verified findings. No fabricated KPI values or causal claims. Original target release date has passed; release remains pending.
 **Verification:** Report source published; numerical queries and runtime acceptance not executed. No CI dispatch.
 **Next:** Day 29 Docker and deployment runbook.
+
+### Day 29 — 2026-12-14
+**Artifact:** [Docker Compose](../compose.yaml).
+**Local runbook:** From repository root with Docker Compose v2, run `docker compose config` then `docker compose up -d`. Inspect `docker compose logs -f init` and `docker compose ps -a`. Initialization generates synthetic CSVs, loads an empty PostgreSQL 16 database, creates analytical marts and grants a dedicated dashboard reader access to BI views. After init exits successfully, open http://localhost:8501 (executive), http://localhost:8502 (customers), http://localhost:8503 (marketing). Stop with `docker compose stop`; resume existing containers with `docker compose start db executive customers marketing` after successful initialization. Fresh rebuild requires `docker compose down -v` (DESTRUCTIVE: deletes this project's database volume; synthetic disposable data only), then `docker compose up -d`. Do not rerun init against a populated database. If initialization fails, inspect logs and fix the cause before resetting the disposable volume.
+**Decisions:** Local-only demo, loopback-bound dashboard ports, no exposed database port, demo credentials not suitable for production. Source bind-mounted read-only; dependencies installed at container startup, requiring internet. Version ranges and image tags are not immutable locks. Initialization is deliberately fresh-load only, not a migration or upgrade mechanism. Day 24 acceptance remains separate.
+**Verification:** Compose source published; Docker startup, dependency installation, SQL execution and dashboard rendering not tested. No CI dispatch. Original target release date has passed.
+**Next:** Day 30 final acceptance and release; do not claim production readiness without runtime evidence.
