@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AXIOM local deployment and generated artifacts
+/data/generated/
+/.env.*
+!/.env.example
+!/.env.template
+/.pgpass
+/.pg_service.conf
+/.streamlit/cache/
