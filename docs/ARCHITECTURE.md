@@ -1,6 +1,6 @@
-# Architecture — Proposed Design
+# Architecture — Implemented MVP
 
-> **Status:** Target architecture. Components are not considered implemented until tracked in the progress log.
+> **Status:** Implemented source and local PostgreSQL/Streamlit acceptance. Docker acceptance is tracked in [Day 30](DAY30_ACCEPTANCE.md).
 
 ## System context
 
@@ -10,42 +10,27 @@ flowchart LR
     B --> C[Python validation and loading]
     C --> D[(PostgreSQL operational model)]
     D --> E[SQL analytical marts]
-    E --> F[Metabase dashboards]
+    E --> F[Streamlit dashboards]
     E --> G[Business case reports]
     C --> H[Data quality checks]
     D --> H
 ```
 
-## Planned repository layout
+## Repository layout
 
 ```text
 axiom-analytics/
-├── README.md
-├── docs/
-│   ├── PROJECT_CHARTER.md
-│   ├── ROADMAP.md
-│   ├── ARCHITECTURE.md
-│   ├── METRICS.md
-│   ├── DATA_MODEL.md
-│   ├── PROGRESS.md
-│   └── CONTRIBUTING.md
+├── config/                  # synthetic data parameters
 ├── database/
-│   ├── migrations/
-│   └── seeds/
-├── data/
-│   └── samples/
-├── src/
-│   ├── generator/
-│   └── pipelines/
-├── sql/
-│   ├── exploratory/
-│   ├── cases/
-│   ├── marts/
-│   └── performance/
-├── dashboards/
-├── reports/
-├── tests/
-├── docker-compose.yml
+│   ├── migrations/          # operational PostgreSQL schema
+│   ├── analytics/           # SQL casebook and BI marts
+│   └── tests/               # constraints and quality checks
+├── dashboards/              # executive, customers, marketing
+├── docs/                    # requirements, metrics, evidence
+├── scripts/                 # runtime smoke tests
+├── src/                     # generator and ETL
+├── tests/                   # Python unittest suite
+├── compose.yaml
 └── .github/workflows/
 ```
 
@@ -53,7 +38,7 @@ axiom-analytics/
 
 - **Database:** PostgreSQL for relational constraints, SQL analytics and query plans.
 - **Generator:** Python with fixed random seed and configuration for dataset size.
-- **BI:** Metabase (preferred for local reproducibility); alternatives may be documented.
+- **BI:** Three Streamlit applications using read-only PostgreSQL BI views.
 - **Execution:** Docker Compose for PostgreSQL and BI; scripts for generation/loading.
 - **Analytics:** Version-controlled SQL, separated into exploration, reusable marts and business cases.
 - **Testing:** SQL assertions plus Python tests for generation and pipeline behavior.

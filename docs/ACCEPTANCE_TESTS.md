@@ -1,6 +1,6 @@
 # Acceptance Test Matrix — Specification
 
-**Status:** Test design only. No tests below have been executed yet.
+**Status:** Original acceptance specification. Day 30 executed suites and limitations are documented in [actual evidence](DAY30_ACCEPTANCE.md); this table is not a per-fixture pass register.
 
 | Test ID | Requirements | Fixture / setup | Expected outcome |
 |---|---|---|---|

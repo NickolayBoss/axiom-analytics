@@ -1,6 +1,6 @@
 # Portfolio Case Study — AXIOM Analytics
 
-> **Status:** In progress. This document is a case-study template; no business outcomes or performance improvements are claimed before measurement.
+> **Status:** Local acceptance and numerical synthetic case completed. Docker release acceptance is separately gated; no real business outcomes are claimed.
 
 ## Project overview
 **Role:** SQL / Data / Systems Analyst (independent portfolio project)  
@@ -20,19 +20,19 @@ A fictional retail organization lacks consistent metrics across order, payment, 
 6. Publish BI dashboards and a decision-focused analytical report.
 
 ## Technical stack
-PostgreSQL, SQL, Python, Metabase, Docker, Mermaid, GitHub.
+PostgreSQL, SQL, Python, Streamlit, Docker Compose, Mermaid, GitHub.
 
-## Evidence to add before completion
-- ER diagram and implemented DDL links.
-- Reproducible data generation commands and tests.
-- SQL case studies: problem, query, validation, interpretation.
-- Query performance comparison with controlled conditions.
-- Screenshots of actual running dashboards.
-- Final limitations, lessons and follow-up opportunities.
+## Evidence
 
-## Resume bullets — draft, do not present as completed yet
-- Designed a relational PostgreSQL model for a fictional commerce platform, including customers, orders, payments, refunds and marketing attribution.
-- Developed and validated SQL analyses for revenue, retention, segmentation and conversion, using CTEs and window functions.
-- Built a reproducible Python-based synthetic data pipeline and BI dashboards with documented KPI definitions.
+- [Data model](DATA_MODEL.md) and [implemented migration](../database/migrations/001_initial_schema.sql).
+- [Day 30 acceptance](DAY30_ACCEPTANCE.md): 39 Python tests, real PostgreSQL import and SQL assertions, five performance experiments, three live Streamlit smoke tests.
+- [Business case](DAY28_BUSINESS_CASE.md): measured synthetic findings and reproducible evidence queries.
+- [Docker workflow](../.github/workflows/day30-release-acceptance.yml): release gated on container acceptance. Browser screenshots and 100k-order performance SLA remain unverified.
 
-**Usage note:** Replace future-tense or draft bullets with verified completed accomplishments only. Do not claim commercial impact from synthetic data.
+## Resume bullets — verified project scope
+
+- Designed and implemented a ten-table PostgreSQL commerce schema with relational constraints and documented business rules.
+- Built deterministic Python generation and transactional ETL for 40,000 orders and 100,000 sessions, validating checksums, row counts, quality rules and rollback behavior.
+- Developed SQL revenue, retention, RFM, funnel and marketing analyses and tested four BI marts and three Streamlit dashboards against PostgreSQL.
+
+**Usage note:** This is a synthetic independent portfolio project. Do not claim real commercial impact or production deployment.

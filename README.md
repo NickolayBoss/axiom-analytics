@@ -1,66 +1,92 @@
 # AXIOM Analytics
-### End-to-End Business Intelligence & SQL Analytics Platform
 
-> **Status: Foundation / documentation stage** · **30-day build:** Nov 13 – Dec 12, 2026 · **Dataset:** synthetic · **Target release:** v1.0
+**End-to-end SQL analytics and business intelligence portfolio project**
 
-AXIOM Analytics is a portfolio project demonstrating the full analytics lifecycle for a **fictional e-commerce business**: requirements discovery, PostgreSQL data modeling, synthetic data engineering, advanced SQL, metric governance, business intelligence and decision-oriented reporting.
+A fictional e-commerce business needs reliable answers about sales, refunds, customer retention and campaign performance. AXIOM turns deterministic synthetic operational records into governed PostgreSQL metrics, three interactive Streamlit dashboards and a reproducible business case.
 
-**Important:** This repository is under active development. The architecture and features below are planned; the implementation status is tracked in [Delivery Log](docs/PROGRESS.md).
+**Day 30:** implementation and local acceptance complete; Docker acceptance and v1.0 publication are gated by [release acceptance](https://github.com/NickolayBoss/axiom-analytics/actions/workflows/day30-release-acceptance.yml). See [actual test evidence](docs/DAY30_ACCEPTANCE.md) and [releases](https://github.com/NickolayBoss/axiom-analytics/releases). All data are synthetic, in fictional currency units (CU), with a 2025 UTC reporting period.
 
-## The business problem
-
-An online retailer has fragmented records of customers, orders, payments, refunds and campaigns. Leadership needs trustworthy answers to practical questions: What drives net sales? Which customers return? Where does checkout conversion drop? Which marketing channels deserve investment?
-
-## Proposed solution
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Synthetic business data] --> B[Python validation & ETL]
-    B --> C[(PostgreSQL)]
-    C --> D[SQL metrics & marts]
-    D --> E[BI dashboards]
-    D --> F[Business case studies]
+    A[Seeded synthetic generator] --> B[CSV and SHA-256 manifest]
+    B --> C[Transactional Python ETL]
+    C --> D[(PostgreSQL 16)]
+    D --> E[SQL analytical views and BI marts]
+    E --> F[Executive dashboard]
+    E --> G[Customer dashboard]
+    E --> H[Marketing dashboard]
+    E --> I[Business case findings]
 ```
 
-## Technical scope
+**Stack:** Python 3.12, PostgreSQL 16, SQL (CTEs, windows, lateral joins, EXPLAIN ANALYZE), psycopg, pandas, Streamlit, Docker Compose and GitHub Actions.
 
-**Core:** PostgreSQL · SQL (CTEs, window functions, joins, query plans) · Python · data validation · relational modeling · Metabase · Docker Compose.
+## Quick start
 
-**Analysis:** revenue reconciliation, AOV, customer cohorts, retention, RFM segmentation, sales funnel, campaign performance, refunds and cancellations.
+Requirements: Docker Engine and Compose v2, Internet access for the initial image pulls and Python dependencies. Use this on a local development machine only.
 
-**System analysis:** stakeholder requirements, business rules, ER diagrams, data dictionary, metric specifications and documented decisions.
+```bash
+git clone https://github.com/NickolayBoss/axiom-analytics.git
+cd axiom-analytics
+docker compose config
+docker compose up -d
+docker compose logs -f init
+```
+
+Initialization imports all ten tables into a fresh database and creates the BI views. When init exits successfully, open:
+
+| Dashboard | Local URL | Analysis |
+|---|---|---|
+| Executive | http://localhost:8501 | Sales, net sales, AOV, refunds, order and session activity |
+| Customers | http://localhost:8502 | RFM, segments, buyer frequency and filterable customer snapshot |
+| Marketing | http://localhost:8503 | Campaign and channel ROAS, CAC, conversions |
+
+Use the sidebar filters and download filtered CSVs. The database is not externally exposed; dashboards use a restricted reader role. Credentials in Compose are local demo values, not production credentials. For stop/resume and the **destructive** fresh-volume rebuild procedure, read [Day 29](docs/PROGRESS.md#day-29--2026-12-14).
+
+## Verified synthetic baseline
+
+Measured on Python 3.12.16 and PostgreSQL 16.2, seed 20261120.
+
+| Metric | Value |
+|---|---:|
+| Customers | 10,000 |
+| Placed records / completed orders | 40,000 / 31,255 |
+| Sessions / funnel purchases | 100,000 / 10,000 |
+| Sales after discounts | 37,740,533.90 CU |
+| Settled refunds | 907,205.26 CU |
+| Net sales | 36,833,328.64 CU |
+| Average order value | 1,207.50 CU |
+| Session purchase conversion | 10.00% |
+
+These numbers reflect assumptions in the generator, not actual market performance.
+
+## Engineering and validation
+
+- Relational model: ten operational tables, foreign keys, checks and captured-payment uniqueness.
+- Data engineering: seeded generation, manifest verification, atomic COPY, reject-repeat-load policy and quality gate.
+- SQL casebook: revenue, window analytics, cohorts, retention, RFM, ordered funnel, marketing, losses and index experiments.
+- BI marts: executive monthly, customer snapshot, campaign and product monthly; cross-mart sales reconciliation.
+- Tests: `python -m unittest discover -s tests -v` (39 tests); database fixtures and analytical assertions; live Streamlit smoke tests via `python scripts/smoke_dashboards.py` with reader DSN.
+- [Day 30 acceptance](docs/DAY30_ACCEPTANCE.md) records test commands, outcomes, remaining gates and limitations.
+
+## Project map
+
+| Path | Purpose |
+|---|---|
+| [src/](src/) | Synthetic data generation and ETL |
+| [database/](database/) | Schema, analytics and SQL tests |
+| [dashboards/](dashboards/) | Streamlit applications |
+| [docs/](docs/) | Requirements, architecture, metrics, case study and delivery history |
+| [tests/](tests/) | Python unit and regression tests |
+| [compose.yaml](compose.yaml) | Local service definitions |
 
 ## Documentation
 
-| Document | Purpose |
-|---|---|
-| [Project Charter](docs/PROJECT_CHARTER.md) | Business problem, scope, stakeholders, success criteria |
-| [30-Day Roadmap](docs/ROADMAP.md) | Daily deliverables, dates, release gates |
-| [Architecture](docs/ARCHITECTURE.md) | Target components and data flow |
-| [Data Model](docs/DATA_MODEL.md) | Planned entities, relationships and constraints |
-| [Metric Dictionary](docs/METRICS.md) | Explicit KPI definitions and reconciliation rules |
-| [Delivery Log](docs/PROGRESS.md) | Verified progress versus planned work |
-| [Development Workflow](docs/CONTRIBUTING.md) | Standards, tests and commit conventions |
+[Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) · [Metric dictionary](docs/METRICS.md) · [Business case](docs/DAY28_BUSINESS_CASE.md) · [Portfolio case study](docs/PORTFOLIO_CASE_STUDY.md) · [Roadmap](docs/ROADMAP.md) · [Delivery log](docs/PROGRESS.md)
 
-## Delivery plan
+## Limitations
 
-| Sprint | Days | Outcome |
-|---|---|---|
-| 1. Discovery & Design | 01–07 | Requirements, ERD and schema |
-| 2. Data & SQL | 08–14 | Synthetic data, quality checks and KPI queries |
-| 3. Advanced Analytics | 15–21 | Cohorts, RFM, funnel, marketing and optimization |
-| 4. BI & Delivery | 22–30 | Marts, ETL, dashboards and reproducible case study |
+This is a local portfolio MVP, not a production or multi-tenant deployment. Data are fictional; attribution is not causal, RFM is rule-based, no profit or inventory metrics are modeled, and ETL is a fresh-load process rather than an incremental one. Direct Python dependencies are pinned in requirements.txt; container tags and transitive dependencies are not immutable locks.
 
-Follow the [day-by-day schedule](docs/ROADMAP.md) for specific tasks.
-
-## Portfolio quality bar
-
-Every analytical case must include a decision question, documented assumptions, source SQL, validation, interpretation and limitations. Results from generated data must never be represented as real business outcomes.
-
-## Getting started
-
-**Not available yet.** Database setup, generation scripts and local dashboard deployment will be added in later sprints. See the [roadmap](docs/ROADMAP.md) and [progress log](docs/PROGRESS.md) for the current state.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT — [LICENSE](LICENSE).

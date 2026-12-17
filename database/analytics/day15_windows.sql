@@ -49,12 +49,12 @@ SELECT report_date, sales, net_sales,
        SUM(net_sales) OVER running AS cumulative_net_sales,
        LAG(sales) OVER chronological AS previous_day_sales,
        LEAD(sales) OVER chronological AS next_day_sales,
-       CASE WHEN COUNT(*) OVER trailing = 7
-            THEN ROUND(AVG(sales) OVER trailing,2) END AS sales_ma7
+       CASE WHEN COUNT(*) OVER trailing_window = 7
+            THEN ROUND(AVG(sales) OVER trailing_window,2) END AS sales_ma7
 FROM daily
 WINDOW chronological AS (ORDER BY report_date),
        running AS (ORDER BY report_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW),
-       trailing AS (ORDER BY report_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+       trailing_window AS (ORDER BY report_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
 ORDER BY report_date;
 
 -- 4. Month-over-month growth: fill missing internal months, guard zero denominator.

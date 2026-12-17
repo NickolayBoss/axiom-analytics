@@ -2,37 +2,20 @@
 
 ## Current status
 
-**Phase:** Days 01–29 source published; Day 11–27 and 29 runtime acceptance pending; Day 28 findings pending  
-**Project start:** 2026-11-13  
-**Target portfolio release:** 2026-12-12  
-**Next:** Verify PostgreSQL import and analytical fixtures; Day 30 release acceptance
+**Phase:** Days 01–30 source delivery; local Python, PostgreSQL, SQL analytics and Streamlit acceptance passed on 2026-12-17. Docker and release publication remain separately gated.
 
-## Completed / verified
+**Project start:** 2026-11-13. Original target portfolio release: 2026-12-12.
 
-- [x] GitHub repository created and publicly accessible.
-- [x] Initial project scope and 30-day delivery plan published.
-- [x] Target architecture, initial data model and metric definitions documented.
-- [x] Day 02: five simulated stakeholder personas, twelve business questions and four scenarios published.
-- [x] Day 03: sixteen functional and ten non-functional requirements, twenty planned acceptance tests, five use cases and ADR-005 published.
-- [x] Day 04: four BPMN-inspired Mermaid process diagrams, DFD-0/DFD-1, event taxonomy, failure routing and ADR-006 published.
-- [x] Day 05: canonical field-level dictionary for ten entities, updated relational model and ingestion contracts.
-- [x] Day 06: cardinality and normalization review, constraint matrix, index candidates and ADR-007.
+- [x] Requirements, architecture, relational model, metric definitions and quality rules
+- [x] Ten-table deterministic synthetic pipeline and transactional ETL
+- [x] SQL analytics and BI presentation marts with live PostgreSQL assertions
+- [x] Three Streamlit dashboards with live DB smoke tests
+- [x] Numerical synthetic business case and local benchmark evidence
+- [x] Day 30 release candidate and Docker acceptance workflow
+- [ ] Successful Docker acceptance and confirmed v1.0 release
+- [ ] Browser screenshots and 100k-order performance SLA
 
-## Not yet implemented
-
-- [x] PostgreSQL DDL source and migration published (runtime verification pending)
-- [x] Day 08 synthetic data specification, edge-case catalog, generator contract and JSON configuration published
-- [x] Day 09 generator Python source, unit tests, CI workflow and usage guide published (green CI status shown in user screenshot; job logs not independently reviewed)
-- [x] Day 10 orders, order_items and payments generator code, unit tests and CI workflow published (runtime CI result pending)
-- [x] Day 11 campaigns, sessions and ordered funnel events published (CI outcome pending)
-- [x] Day 12 refunds and Python quality gates published; CI and PostgreSQL import not yet verified
-- [x] Python ingestion pipeline source published (runtime acceptance pending)
-- [ ] SQL analytical cases
-- [x] Python in-memory financial and referential quality checks published (runtime verification pending)
-- [ ] PostgreSQL-backed end-to-end data quality checks
-- [ ] BI dashboards
-- [ ] Reproducible local deployment
-- [ ] Final analytical report
+See [Day 30 acceptance](DAY30_ACCEPTANCE.md) for current evidence. Earlier journal entries are historical snapshots, not current statuses.
 
 ## Daily journal
 
@@ -289,3 +272,9 @@ Do not check off an item until the corresponding artifact exists and has been ve
 **Decisions:** Local-only demo, loopback-bound dashboard ports, no exposed database port, demo credentials not suitable for production. Source bind-mounted read-only; dependencies installed at container startup, requiring internet. Version ranges and image tags are not immutable locks. Initialization is deliberately fresh-load only, not a migration or upgrade mechanism. Day 24 acceptance remains separate.
 **Verification:** Compose source published; Docker startup, dependency installation, SQL execution and dashboard rendering not tested. No CI dispatch. Original target release date has passed.
 **Next:** Day 30 final acceptance and release; do not claim production readiness without runtime evidence.
+
+
+### Day 30 — 2026-12-17
+**Artifacts:** [Final acceptance record](DAY30_ACCEPTANCE.md), [business case findings](DAY28_BUSINESS_CASE.md), [release workflow](../.github/workflows/day30-release-acceptance.yml), [smoke tests](../scripts/smoke_dashboards.py).
+**Verification:** 39 Python tests passed; PostgreSQL 16.2 migration, constraints, full ten-table import, forced rollback, repeat-load rejection, Days 13–20/22 SQL, five Day 21 benchmark runs and all three Streamlit AppTests passed. The base revision had actual runtime defects in session generation, SQL syntax and dashboard caching; fixed in this delivery.
+**Release:** Local acceptance passed. Docker requires the separate CI gate; v1.0 is published only on successful acceptance. No artificial activity or fabricated business results.

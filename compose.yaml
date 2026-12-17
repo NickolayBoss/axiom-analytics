@@ -31,7 +31,7 @@ services:
       - sh
       - -ec
       - |
-        pip install --no-cache-dir 'psycopg[binary]>=3.2,<4'
+        pip install --no-cache-dir 'psycopg[binary]==3.3.10'
         python -m src.generator --output /tmp/generated
         python -m src.etl --input /tmp/generated
         python - <<'PY'
@@ -39,6 +39,7 @@ services:
         from pathlib import Path
         import psycopg
         with psycopg.connect(os.environ["AXIOM_DSN"], autocommit=True) as conn:
+            conn.execute("ANALYZE")
             for day in (14, 17, 18, 19, 20, 22):
                 files = list(Path("database/analytics").glob(f"day{day}_*.sql"))
                 if len(files) != 1:
@@ -57,7 +58,7 @@ services:
       init:
         condition: service_completed_successfully
     ports: ["127.0.0.1:8501:8501"]
-    command: ["sh", "-ec", "pip install --no-cache-dir 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4' && streamlit run dashboards/executive.py --server.address=0.0.0.0 --server.headless=true"]
+    command: ["sh", "-ec", "pip install --no-cache-dir -r requirements.txt && streamlit run dashboards/executive.py --server.address=0.0.0.0 --server.headless=true"]
   customers:
     <<: *app
     environment: *reader
@@ -65,7 +66,7 @@ services:
       init:
         condition: service_completed_successfully
     ports: ["127.0.0.1:8502:8501"]
-    command: ["sh", "-ec", "pip install --no-cache-dir 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4' && streamlit run dashboards/customers.py --server.address=0.0.0.0 --server.headless=true"]
+    command: ["sh", "-ec", "pip install --no-cache-dir -r requirements.txt && streamlit run dashboards/customers.py --server.address=0.0.0.0 --server.headless=true"]
   marketing:
     <<: *app
     environment: *reader
@@ -73,6 +74,6 @@ services:
       init:
         condition: service_completed_successfully
     ports: ["127.0.0.1:8503:8501"]
-    command: ["sh", "-ec", "pip install --no-cache-dir 'streamlit>=1.40,<2' 'pandas>=2.2,<3' 'psycopg[binary]>=3.2,<4' && streamlit run dashboards/marketing.py --server.address=0.0.0.0 --server.headless=true"]
+    command: ["sh", "-ec", "pip install --no-cache-dir -r requirements.txt && streamlit run dashboards/marketing.py --server.address=0.0.0.0 --server.headless=true"]
 volumes:
   pgdata:

@@ -9,8 +9,8 @@ st.title("AXIOM Analytics | Executive overview")
 st.caption("Synthetic data • 2025 UTC • Currency: CU")
 
 @st.cache_data(ttl=60)
-def fetch_months():
-    with psycopg.connect(os.environ.get("AXIOM_DSN", ""), connect_timeout=5) as conn:
+def fetch_months(dsn):
+    with psycopg.connect(dsn, connect_timeout=5) as conn:
         with conn.cursor() as cur:
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute("SET LOCAL statement_timeout = '15s'")
@@ -23,7 +23,7 @@ def fetch_months():
 if st.sidebar.button("Refresh data"):
     fetch_months.clear()
 try:
-    data = fetch_months()
+    data = fetch_months(os.environ.get("AXIOM_DSN", ""))
 except psycopg.Error:
     st.error("Database unavailable or BI mart missing. Check connection and run the acceptance workflow.")
     st.stop()

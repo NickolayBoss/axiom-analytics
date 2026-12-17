@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from src.generator import generate, parse_config, validate
-from src.marketing_generator import STAGES, validate_marketing
+from src.marketing_generator import STAGES, generate_marketing, validate_marketing
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "synthetic_data.json"
 
@@ -53,6 +53,29 @@ class MarketingTests(unittest.TestCase):
         linked["campaign_id"] = -1
         with self.assertRaisesRegex(ValueError, "campaign attribution"):
             validate_marketing(rows, rows, self.config)
+
+    def test_order_near_observation_end(self):
+        config = copy.deepcopy(self.config)
+        config["counts"]["sessions"] = 1
+        base = {"customers": [{"customer_id": 1, "created_at": config["observation_start"]}],
+                "products": [{"product_id": 1}],
+                "orders": [{"order_id": 1, "customer_id": 1, "status": "completed",
+                            "placed_at": config["observation_end"]}]}
+        rows = generate_marketing(base, config)
+        self.assertFalse(any(e["event_type"] == "purchase" for e in rows["events"]))
+        validate_marketing(base, rows, config)
+
+    def test_campaign_active_at_purchase(self):
+        config = copy.deepcopy(self.config)
+        config["counts"]["sessions"] = 1
+        config["campaign_session_rate"] = 1
+        base = {"customers": [{"customer_id": 1, "created_at": config["observation_start"]}],
+                "products": [{"product_id": 1}],
+                "orders": [{"order_id": 1, "customer_id": 1, "status": "completed",
+                            "placed_at": "2025-02-01T00:05:00Z"}]}
+        rows = generate_marketing(base, config)
+        self.assertEqual(rows["sessions"][0]["campaign_id"], "")
+        self.assertEqual(validate_marketing(base, rows, config)["linked_purchases"], 1)
 
     def test_validation(self):
         validate(self.rows, self.config)

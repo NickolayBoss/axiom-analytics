@@ -44,7 +44,8 @@ def generate_marketing(base, config):
     # Reserve a small sample of completed orders with enough time for the full funnel.
     eligible = [o for o in base["orders"] if o["status"] == "completed"
                 and dt(o["placed_at"]) - customer_created[o["customer_id"]] >= timedelta(minutes=20)
-                and dt(o["placed_at"]) >= start + timedelta(minutes=20)]
+                and dt(o["placed_at"]) >= start + timedelta(minutes=20)
+                and dt(o["placed_at"]) <= end - timedelta(minutes=6)]
     eligible.sort(key=lambda o: o["order_id"])
     reserved = min(len(eligible), max(1, config["counts"]["sessions"] // 10))
     linked = eligible[:reserved]
@@ -77,7 +78,8 @@ def generate_marketing(base, config):
         finished = began + timedelta(minutes=duration)
         campaign_id = ""
         if rng_session.random() < config["campaign_session_rate"]:
-            choices = [c for c in campaigns if c["start_date"] <= began.date().isoformat() <= c["end_date"]]
+            choices = [c for c in campaigns if c["start_date"] <= began.date().isoformat() <= c["end_date"]
+                       and (not linked_order or c["start_date"] <= placed.date().isoformat() <= c["end_date"])]
             if choices:
                 campaign_id = rng_session.choice(choices)["campaign_id"]
         sessions.append({"session_id": sid, "customer_id": customer_id, "campaign_id": campaign_id,
@@ -140,6 +142,10 @@ def validate_marketing(base, tables, config):
                 raise ValueError("Invalid purchase order/customer")
             if e["occurred_at"] < o["placed_at"] or e["order_id"] in purchase_orders:
                 raise ValueError("Invalid purchase time/duplicate order")
+            if s["campaign_id"] != "":
+                campaign = campaign_map[s["campaign_id"]]
+                if not campaign["start_date"] <= e["occurred_at"][:10] <= campaign["end_date"]:
+                    raise ValueError("Invalid purchase campaign attribution")
             purchase_orders.add(e["order_id"])
         elif e["order_id"] != "":
             raise ValueError("Unexpected order reference")

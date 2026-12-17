@@ -1,0 +1,62 @@
+name: Day 30 release acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/day30-release-acceptance.yml"]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d
+      - name: Wait for init and dashboard HTTP health
+        run: |
+          set -eu
+          id="$(docker compose ps -aq init)"
+          test -n "$id"
+          test "$(docker wait "$id")" = 0
+          for port in 8501 8502 8503; do
+            curl --fail --retry 60 --retry-all-errors --retry-delay 3 "http://127.0.0.1:$port/_stcore/health"
+          done
+      - name: Real Streamlit smoke tests with reader credentials
+        run: docker compose exec -T executive python scripts/smoke_dashboards.py
+      - name: Python tests
+        run: docker compose exec -T executive python -m unittest discover -s tests -v
+      - name: PostgreSQL analytical acceptance
+        run: |
+          set -eu
+          for day in 13 14 15 16 17 18 19 20 22; do
+            set -- database/analytics/day${day}_*.sql
+            test "$#" -eq 1
+            docker compose exec -T db psql -U axiom -d axiom -X -v ON_ERROR_STOP=1 < "$1" > /tmp/axiom-day"$day".log
+            echo "PASS Day $day"
+          done
+      - if: always()
+        run: docker compose logs --no-color --tail=100
+      - if: always()
+        run: docker compose down -v
+
+  release:
+    needs: compose
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish v1.0 only after acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh release view v1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.0 already exists; leaving it unchanged."
+          else
+            gh release create v1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "AXIOM Analytics v1.0" \
+              --notes "Synthetic commerce analytics portfolio MVP. Docker Compose acceptance, Python tests, PostgreSQL analytical checks and Streamlit smoke tests passed in this workflow. See docs/DAY30_ACCEPTANCE.md and docs/DAY28_BUSINESS_CASE.md for local evidence and limitations. No real commercial impact or production readiness is claimed."
+          fi

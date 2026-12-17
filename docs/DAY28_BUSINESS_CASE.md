@@ -4,7 +4,7 @@
 
 AXIOM is a synthetic retail analytics portfolio project. It connects a relational PostgreSQL model, deterministic Python data generation, transactional ingestion, SQL analytical marts and three Streamlit dashboards. The objective is to support repeatable commercial decisions, not to claim real-world commercial impact.
 
-**Evidence status:** implementation source is published through Day 27. End-to-end acceptance and numerical findings remain pending. No measured revenue uplift, cost savings or causal marketing effects are claimed.
+**Evidence status:** numerical findings below were obtained from the Day 30 local PostgreSQL acceptance run on 2026-12-17. See the [query output](evidence/day30-query-output.txt) and [acceptance record](DAY30_ACCEPTANCE.md). No measured revenue uplift, cost savings or causal marketing effects are claimed.
 
 ## Business questions and decision framework
 
@@ -53,15 +53,16 @@ COMMIT;
 
 ## Evidence register
 
-| Finding | Status | Required evidence |
+| Finding | Observed result (synthetic) | Interpretation |
 |---|---|---|
-| Annual commercial baseline | Pending | Executive query output and reconciliation |
-| Customer segment distribution | Pending | Snapshot query output and coverage check |
-| Channel efficiency | Pending | Campaign query output, spend coverage and attribution checks |
-| Funnel bottleneck | Pending | Ordered funnel stage counts |
-| Query performance | Pending | Repeated Day 21 measurements |
+| Annual baseline | 37,740,533.90 CU sales; 907,205.26 CU refunds; 36,833,328.64 CU net sales; 31,255 completed orders | AOV 1,207.50 CU; cancellation rate 11.99%. Net sales are not profit. |
+| Monthly sales | January 148,132.30 CU, December 11,077,048.67 CU | Growth is shaped by the synthetic generator and customer observation windows; it is not evidence of demand. |
+| Customer segment distribution | 4,729 loyal; 685 at risk; 407 non-buyers | At-risk group has 3,228,409.67 CU observed sales; a hypothetical retention experiment could focus here. |
+| Channel efficiency | Affiliate ROAS 24.0655x, social 13.0532x | Unattributed sales 34,124,875.42 CU (~90.4% of sales). Low attribution coverage limits conclusions; no budget reallocation is justified. |
+| Funnel | 100,000 starts, 78,219 views, 44,914 carts, 21,424 checkouts, 10,000 purchases | Largest absolute loss: view to cart (33,305); largest relative loss: checkout to purchase (53.32%). Investigate both before proposing changes. |
+| Query performance | Five local repetitions; see Day 30 benchmark | Candidate index B was faster in this setup; no production SLA or causal improvement claim. |
 
-Record the commit SHA, generator manifest hash, PostgreSQL version, execution date and query outputs alongside each verified finding. Do not substitute example numbers for actual results.
+Data: seed 20261120, synthetic year 2025 UTC; manifest SHA-256 and exact execution environment in [Day 30](DAY30_ACCEPTANCE.md). The complete tabular SQL output is [here](evidence/day30-query-output.txt).
 
 ## Proposed action plan
 
@@ -77,8 +78,8 @@ Synthetic data cannot establish real demand, profitability, causal effects or cu
 
 ## Release acceptance
 
-- Successful manual end-to-end integration workflow.
-- Verified dashboard rendering and KPI reconciliation.
+- Successful Docker release acceptance workflow (pending until observed).
+- Real Streamlit AppTest and KPI reconciliation (passed locally); browser visual review not run.
 - Reproducible deployment instructions and dependency specification.
 - Evidence register populated from actual runs, or explicit pending status in release notes.
 

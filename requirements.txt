@@ -1,0 +1,4 @@
+# Direct runtime dependencies exercised during Day 30 local acceptance.
+psycopg[binary]==3.3.10
+pandas==2.2.3
+streamlit==1.68.0

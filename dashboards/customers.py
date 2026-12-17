@@ -5,12 +5,12 @@ import psycopg
 import streamlit as st
 
 @st.cache_data(ttl=60)
-def fetch():
-    with psycopg.connect(os.environ.get("AXIOM_DSN", ""), connect_timeout=5) as conn:
+def fetch(query, dsn):
+    with psycopg.connect(dsn, connect_timeout=5) as conn:
         with conn.cursor() as cur:
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute("SET LOCAL statement_timeout = '15s'")
-            cur.execute(QUERY)
+            cur.execute(query)
             return pd.DataFrame(cur.fetchall(), columns=[c.name for c in cur.description])
 
 def ratio(n, d, scale=1):
@@ -30,7 +30,7 @@ def load():
     if st.sidebar.button("Refresh data"):
         fetch.clear()
     try:
-        data = fetch()
+        data = fetch(QUERY, os.environ.get("AXIOM_DSN", ""))
     except psycopg.Error:
         st.error("Database unavailable or BI mart missing. Check Day 24 acceptance.")
         st.stop()
