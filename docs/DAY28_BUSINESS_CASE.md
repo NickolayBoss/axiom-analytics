@@ -78,7 +78,7 @@ Synthetic data cannot establish real demand, profitability, causal effects or cu
 
 ## Release acceptance
 
-- Successful Docker release acceptance workflow (pending until observed).
+- Successful Docker release acceptance workflow (passed on 2026-12-17).
 - Real Streamlit AppTest and KPI reconciliation (passed locally); browser visual review not run.
 - Reproducible deployment instructions and dependency specification.
 - Evidence register populated from actual runs, or explicit pending status in release notes.

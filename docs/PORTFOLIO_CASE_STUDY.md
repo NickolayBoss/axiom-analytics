@@ -1,6 +1,6 @@
 # Portfolio Case Study — AXIOM Analytics
 
-> **Status:** Local acceptance and numerical synthetic case completed. Docker release acceptance is separately gated; no real business outcomes are claimed.
+> **Status:** v1.0 published following local and Docker CI acceptance. Numerical synthetic case completed; no real business outcomes are claimed.
 
 ## Project overview
 **Role:** SQL / Data / Systems Analyst (independent portfolio project)  
@@ -27,7 +27,7 @@ PostgreSQL, SQL, Python, Streamlit, Docker Compose, Mermaid, GitHub.
 - [Data model](DATA_MODEL.md) and [implemented migration](../database/migrations/001_initial_schema.sql).
 - [Day 30 acceptance](DAY30_ACCEPTANCE.md): 39 Python tests, real PostgreSQL import and SQL assertions, five performance experiments, three live Streamlit smoke tests.
 - [Business case](DAY28_BUSINESS_CASE.md): measured synthetic findings and reproducible evidence queries.
-- [Docker workflow](../.github/workflows/day30-release-acceptance.yml): release gated on container acceptance. Browser screenshots and 100k-order performance SLA remain unverified.
+- [Docker workflow](../.github/workflows/day30-release-acceptance.yml): container acceptance passed before v1.0 publication. Browser screenshots and 100k-order performance SLA remain unverified.
 
 ## Resume bullets — verified project scope
 

@@ -1,7 +1,7 @@
 # AXIOM Analytics — 30-Day Delivery Roadmap
 
 **Period:** 2026-11-13 to 2026-12-12  
-**Status:** Day 30 implementation and local acceptance complete; Docker / release gate tracked in [Day 30 evidence](DAY30_ACCEPTANCE.md).
+**Status:** Day 30 portfolio MVP released as v1.0 on December 17, 2026; see [Day 30 evidence](DAY30_ACCEPTANCE.md).
 **Cadence:** One independently verifiable deliverable per day.  
 **Scope:** One coherent MVP, not a production deployment.
 

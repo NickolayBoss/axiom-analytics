@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Phase:** Days 01–30 source delivery; local Python, PostgreSQL, SQL analytics and Streamlit acceptance passed on 2026-12-17. Docker and release publication remain separately gated.
+**Phase:** Days 01–30 complete for the portfolio MVP. Local and Docker acceptance passed on 2026-12-17; [v1.0 published](https://github.com/NickolayBoss/axiom-analytics/releases/tag/v1.0).
 
 **Project start:** 2026-11-13. Original target portfolio release: 2026-12-12.
 
@@ -12,7 +12,7 @@
 - [x] Three Streamlit dashboards with live DB smoke tests
 - [x] Numerical synthetic business case and local benchmark evidence
 - [x] Day 30 release candidate and Docker acceptance workflow
-- [ ] Successful Docker acceptance and confirmed v1.0 release
+- [x] Successful Docker acceptance and confirmed v1.0 release
 - [ ] Browser screenshots and 100k-order performance SLA
 
 See [Day 30 acceptance](DAY30_ACCEPTANCE.md) for current evidence. Earlier journal entries are historical snapshots, not current statuses.
@@ -277,4 +277,4 @@ Do not check off an item until the corresponding artifact exists and has been ve
 ### Day 30 — 2026-12-17
 **Artifacts:** [Final acceptance record](DAY30_ACCEPTANCE.md), [business case findings](DAY28_BUSINESS_CASE.md), [release workflow](../.github/workflows/day30-release-acceptance.yml), [smoke tests](../scripts/smoke_dashboards.py).
 **Verification:** 39 Python tests passed; PostgreSQL 16.2 migration, constraints, full ten-table import, forced rollback, repeat-load rejection, Days 13–20/22 SQL, five Day 21 benchmark runs and all three Streamlit AppTests passed. The base revision had actual runtime defects in session generation, SQL syntax and dashboard caching; fixed in this delivery.
-**Release:** Local acceptance passed. Docker requires the separate CI gate; v1.0 is published only on successful acceptance. No artificial activity or fabricated business results.
+**Release:** Local and Docker acceptance passed; [v1.0 published](https://github.com/NickolayBoss/axiom-analytics/releases/tag/v1.0) at tested commit f6ab2c4300c149f4d37b35c9bbe7c71f2b00ee78. No artificial activity or fabricated business results.

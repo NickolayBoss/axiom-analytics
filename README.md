@@ -4,7 +4,7 @@
 
 A fictional e-commerce business needs reliable answers about sales, refunds, customer retention and campaign performance. AXIOM turns deterministic synthetic operational records into governed PostgreSQL metrics, three interactive Streamlit dashboards and a reproducible business case.
 
-**Day 30:** implementation and local acceptance complete; Docker acceptance and v1.0 publication are gated by [release acceptance](https://github.com/NickolayBoss/axiom-analytics/actions/workflows/day30-release-acceptance.yml). See [actual test evidence](docs/DAY30_ACCEPTANCE.md) and [releases](https://github.com/NickolayBoss/axiom-analytics/releases). All data are synthetic, in fictional currency units (CU), with a 2025 UTC reporting period.
+**Released:** [v1.0](https://github.com/NickolayBoss/axiom-analytics/releases/tag/v1.0), December 17, 2026. Local acceptance and [Docker CI acceptance](https://github.com/NickolayBoss/axiom-analytics/actions/runs/50017381058) passed. See [actual test evidence](docs/DAY30_ACCEPTANCE.md). All data are synthetic, in fictional currency units (CU), with a 2025 UTC reporting period.
 
 ## Architecture
 

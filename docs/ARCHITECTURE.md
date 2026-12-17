@@ -1,6 +1,6 @@
 # Architecture — Implemented MVP
 
-> **Status:** Implemented source and local PostgreSQL/Streamlit acceptance. Docker acceptance is tracked in [Day 30](DAY30_ACCEPTANCE.md).
+> **Status:** Implemented MVP; local PostgreSQL/Streamlit and Docker CI acceptance passed. See [Day 30](DAY30_ACCEPTANCE.md).
 
 ## System context
 

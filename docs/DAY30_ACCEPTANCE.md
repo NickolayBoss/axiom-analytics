@@ -1,4 +1,4 @@
-# Day 30 — Final acceptance and release candidate
+# Day 30 — Final acceptance and v1.0 release
 
 **Execution date:** 2026-12-17. **Base revision audited:** `c621aa90ce1a062fad6d1fac0d785119e9a48463`. Results below are from the Day 30 corrected source, not the original revision.
 
@@ -15,9 +15,9 @@
 | Day 21 performance | PASS: five rollback-safe EXPLAIN ANALYZE experiments executed; measurement summary below |
 | Compose initialization SQL | PASS: exact psycopg multi-statement execution used by Compose verified for Days 14, 17, 18, 19, 20 and 22 |
 | Streamlit | PASS: executive, customers, marketing AppTest against live PostgreSQL using read-only BI role; displayed KPI values reconciled to SQL, filter interactions verified |
-| Docker Compose deployment | PENDING on GitHub Actions. Local environment had no Docker executable or daemon; YAML parsed successfully but that is not runtime acceptance |
+| Docker Compose deployment | PASS on [GitHub Actions](https://github.com/NickolayBoss/axiom-analytics/actions/runs/50017381058): config, container start, HTTP health, Streamlit AppTest, Python suite and analytical SQL. Local environment had no Docker daemon. |
 | Browser visual review/screenshots | NOT RUN; AppTest executes Streamlit code and widgets, not a visual browser screenshot |
-| Release v1.0 | Gated on successful GitHub Actions Docker acceptance; no release claim until a published release exists |
+| Release v1.0 | PASS: [v1.0 published](https://github.com/NickolayBoss/axiom-analytics/releases/tag/v1.0) after acceptance, target f6ab2c4300c149f4d37b35c9bbe7c71f2b00ee78 |
 
 ## Defects corrected
 
@@ -72,6 +72,6 @@ These are local observations, not a production guarantee. The benchmark was not 
 
 ## Release gate and operational limits
 
-The [Day 30 CI workflow](../.github/workflows/day30-release-acceptance.yml) runs once on its initial push and may be dispatched manually. It uses a fresh runner, validates Compose, starts the services, checks true HTTP health, runs Streamlit AppTest, the Python suite and analytical SQL. Only after the acceptance job succeeds does the release job publish v1.0 for that exact commit on main. Existing releases are never replaced. The older PostgreSQL workflow may also run automatically because SQL changed.
+The [Day 30 CI workflow](../.github/workflows/day30-release-acceptance.yml) runs once on its initial push and may be dispatched manually. It uses a fresh runner, validates Compose, starts the services, checks true HTTP health, runs Streamlit AppTest, the Python suite and analytical SQL. Only after the acceptance job succeeds does the release job publish v1.0 for that exact commit on main. Existing releases are never replaced. The older [PostgreSQL schema workflow](https://github.com/NickolayBoss/axiom-analytics/actions/runs/50017381141) also passed. Both workflows were automatically triggered by one implementation commit; no manual CI dispatches. A documentation-only follow-up records the observed results without changing the tested source. The release tag remains on the tested implementation commit.
 
-Docker tests, browser screenshots, external deployment, production security hardening, immutable dependency locking and AT-19 are not part of local evidence. No claim is made that every individual historical AT-01–20 fixture has been independently executed. The project is a synthetic local portfolio MVP, not commercial software.
+Docker tests passed on GitHub Actions; browser screenshots, external deployment, production security hardening, immutable dependency locking and AT-19 remain outside the verified scope. No claim is made that every individual historical AT-01–20 fixture has been independently executed. The project is a synthetic local portfolio MVP, not commercial software.
