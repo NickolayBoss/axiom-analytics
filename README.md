@@ -1,10 +1,16 @@
 # AXIOM Analytics
 
+[![AXIOM Analytics — аналитика интернет-магазина на синтетических данных](docs/presentation/01-cover.png)](docs/presentation/README.md)
+
 **End-to-end SQL analytics and business intelligence portfolio project**
 
 A fictional e-commerce business needs reliable answers about sales, refunds, customer retention and campaign performance. AXIOM turns deterministic synthetic operational records into governed PostgreSQL metrics, three interactive Streamlit dashboards and a reproducible business case.
 
 **Released:** [v1.0](https://github.com/NickolayBoss/axiom-analytics/releases/tag/v1.0), December 17, 2026. Local acceptance and [Docker CI acceptance](https://github.com/NickolayBoss/axiom-analytics/actions/runs/50017381058) passed. See [actual test evidence](docs/DAY30_ACCEPTANCE.md). All data are synthetic, in fictional currency units (CU), with a 2025 UTC reporting period.
+
+## Visual introduction
+
+[Six project cards](docs/presentation/README.md) explain the business questions, data pipeline, dashboards, synthetic results and acceptance checks. [Download the standalone HTML presentation](https://github.com/NickolayBoss/axiom-analytics/raw/refs/heads/main/docs/presentation/AXIOM_Analytics_Cards.html) and open it in a browser to view offline or print to PDF.
 
 ## Architecture
 
